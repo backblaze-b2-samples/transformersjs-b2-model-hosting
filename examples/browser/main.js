@@ -50,11 +50,36 @@ async function sha256Hex(buffer) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+// The download token from `b2-model-hosting browser` lasts --token-ttl seconds (default an hour).
+function tokenExpired(config) {
+  return Boolean(config?.token && config.expiresAt && Date.parse(config.expiresAt) <= Date.now())
+}
+
+const EXPIRED_HELP =
+  'Stop `b2-model-hosting browser` with Ctrl+C, start it again for a new token, then reload this page.'
+
+// B2 error responses (401 for an expired token, 404 for a missing file) carry no CORS headers,
+// so the browser reports any of them as a blocked request (a TypeError) and hides the status.
+function failureMessage(err, config) {
+  if (tokenExpired(config)) {
+    return `Failed: the page's download token expired at ${new Date(config.expiresAt).toLocaleTimeString()}. ${EXPIRED_HELP}`
+  }
+  if (err instanceof TypeError) {
+    return `Failed: the browser blocked a request to B2 (${err.message}). B2 errors carry no CORS headers, so check, in order: ` +
+      'the model files are under this prefix (`b2-model-hosting verify` with the same --prefix); ' +
+      'the bucket has a CORS rule for this exact origin; the server was started less than --token-ttl ago. ' +
+      'See "If it does not work" in docs/setup-b2.md.'
+  }
+  return `Failed: ${err.message}`
+}
+
 async function run() {
   $('run').disabled = true
+  let config
   try {
     setStatus('Reading the configuration...', 'busy')
-    const config = await (await fetch('./config.json', { cache: 'no-store' })).json()
+    config = await (await fetch('./config.json', { cache: 'no-store' })).json()
+    if (tokenExpired(config)) throw new Error('token expired')
     const { manifest } = config
     const expected = new Map(manifest.files.map((f) => [`${manifest.model}/${manifest.revision}/${f.path}`, f.sha256]))
     const host = config.remoteHost.endsWith('/') ? config.remoteHost : `${config.remoteHost}/`
@@ -115,8 +140,7 @@ async function run() {
     }
     setStatus('Done: every model file came from B2, and each full download matched the manifest.', 'ok')
   } catch (err) {
-    const hint = err instanceof TypeError ? ' (a blocked request usually means the bucket has no CORS rule for this origin: see docs/setup-b2.md)' : ''
-    setStatus(`Failed: ${err.message}${hint}`, 'bad')
+    setStatus(failureMessage(err, config), 'bad')
   } finally {
     $('run').disabled = false
   }
@@ -124,4 +148,8 @@ async function run() {
 
 $('run').addEventListener('click', run)
 // Show which revision the page will load before the button is pressed.
-fetch('./config.json', { cache: 'no-store' }).then((r) => r.json()).then((c) => showFacts(c.manifest)).catch(() => {})
+// Warn up front when the token has already run out, instead of failing on the first click.
+fetch('./config.json', { cache: 'no-store' }).then((r) => r.json()).then((c) => {
+  showFacts(c.manifest)
+  if (tokenExpired(c)) setStatus(`The page's download token expired at ${new Date(c.expiresAt).toLocaleTimeString()}. ${EXPIRED_HELP}`, 'bad')
+}).catch(() => {})

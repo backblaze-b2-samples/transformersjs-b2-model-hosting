@@ -22,7 +22,7 @@ Every command except `upload` needs `--prefix`, the same root prefix the revisio
 | `b2-model-hosting verify` | Lists the revision's files in B2, downloads each and compares its size and SHA-256 with the manifest; prints `PASS` or `FAIL` |
 | `b2-model-hosting run` | Loads the model from B2 with Transformers.js on the CPU and embeds the texts given as arguments or in `--text-file` (one per line); `--show-manifest` prints the manifest, `--json` prints the result as JSON, `--source hub` loads from the Hub instead |
 | `b2-model-hosting compare` | Runs the same inference with the model loaded from B2 and from the Hub, each in its own process with an empty cache; prints `PASS` when the outputs are bit-identical |
-| `b2-model-hosting browser` | Serves the browser example on `http://localhost:8080` (`--port`) with a short-lived token for the revision; needs the bucket's CORS rule |
+| `b2-model-hosting browser` | Serves the browser example on `http://localhost:8080` (`--port`) with a token for the revision that lasts `--token-ttl` seconds (restart it after that); needs the bucket's CORS rule |
 | `b2-model-hosting remove` | Deletes every file version under the revision's folder, manifest first |
 
 | Option | Meaning |

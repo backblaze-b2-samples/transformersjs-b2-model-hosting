@@ -116,7 +116,9 @@ b2-model-hosting compare --prefix "$B2_SAMPLE_ROOT" --text-file examples/sentenc
 This step needs the bucket's CORS rule for `http://localhost:8080`
 ([setup-b2.md](setup-b2.md#cors-for-the-browser-example)). `browser` serves
 `examples/browser/` on that origin with a download token for this revision that expires after an
-hour; the page loads Transformers.js 4.3.2 from the jsDelivr CDN.
+hour; the page loads Transformers.js 4.3.2 from the jsDelivr CDN. Once the token expires, B2
+refuses the page's requests: stop the server and start it again for a new token, or start it with
+`--token-ttl <seconds>` for a longer session.
 
 ```bash
 b2-model-hosting browser --prefix "$B2_SAMPLE_ROOT"
@@ -129,7 +131,7 @@ Ctrl+C when you are done. Turn on **Use WebGPU** first to try WebGPU in a browse
 
 **In the terminal:**
 
-- It prints the page address and when the token expires.
+- It prints the page address, when the token expires, and that you restart it after that.
 
 **In the app:**
 

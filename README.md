@@ -111,6 +111,8 @@ the `b2-hf-model-mirror` sample) when Python clients need the Hub's API, not onl
 - The browser example needs a CORS rule on the bucket, which a bucket admin adds
   ([docs/setup-b2.md](docs/setup-b2.md#cors-for-the-browser-example)). Browsers do not let pages
   set `User-Agent`, so only Node requests carry the sample's user agent.
+- The browser example's download token lasts one hour by default (`--token-ttl`): restart
+  `b2-model-hosting browser` after that for a new one.
 - No CDN setup and no server-side GPU inference: Node runs on the CPU.
 
 ## FAQ

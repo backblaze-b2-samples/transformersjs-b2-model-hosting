@@ -340,7 +340,7 @@ async function cmdBrowser(opts) {
     const { serveBrowserExample } = await import('./browser.js');
     const { url } = await serveBrowserExample({ port: opts.port, source, manifest, pooling: opts.pooling });
     console.log(`Browser example: ${url}`);
-    console.log(source.token ? `The page's download token expires at ${source.expiresAt}.` : 'Reading from the public bucket URL.');
+    console.log(source.token ? `The page's download token expires at ${source.expiresAt}; after that, restart this command for a new one (--token-ttl sets how long it lasts).` : 'Reading from the public bucket URL.');
     console.log('The bucket needs a CORS rule for this origin (docs/setup-b2.md#cors-for-the-browser-example). Press Ctrl+C to stop.');
     await new Promise(() => { });
     return 0;

@@ -1,0 +1,4 @@
+Backblaze B2 stores the pinned model revision next to the app's other assets.
+Transformers.js downloads the model files from B2 instead of the Hugging Face Hub.
+The manifest lists a SHA-256 checksum for every file in the revision.
+A cat is sleeping on a warm windowsill.

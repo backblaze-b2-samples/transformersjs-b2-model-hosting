@@ -1,0 +1,42 @@
+{
+  "name": "transformersjs-model-hosting",
+  "version": "0.1.0",
+  "description": "Host pinned Transformers.js model revisions in Backblaze B2 and load them in Node and the browser with env.remoteHost.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "b2-model-hosting": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples/browser"
+  ],
+  "scripts": {
+    "compile": "tsc -p tsconfig.build.json && chmod +x dist/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.build.json && chmod +x dist/cli.js && vitest run",
+    "test:offline": "tsc -p tsconfig.json --noEmit && vitest run --project offline",
+    "test:live": "vitest run --project live",
+    "demo": "node dist/cli.js run --model Xenova/all-MiniLM-L6-v2 --revision 751bff37182d3f1213fa05d7196b954e230abad9 --text-file examples/sentences.txt --show-manifest"
+  },
+  "dependencies": {
+    "@backblaze-labs/b2-sdk": "0.7.0",
+    "@huggingface/transformers": "4.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

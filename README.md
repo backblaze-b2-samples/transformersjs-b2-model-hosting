@@ -91,7 +91,7 @@ const extractor = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2'
 - You serve users who cannot reach the Hugging Face Hub.
 
 Use the Hub directly while you are still picking a model, and a Hub-compatible mirror (such as
-the `b2-hf-model-mirror` sample) when Python clients need the Hub's API, not only its files.
+the [`b2-hf-model-mirror`](https://github.com/backblaze-b2-samples/b2-hf-model-mirror) sample) when Python clients need the Hub's API, not only its files.
 
 ## Limits
 
